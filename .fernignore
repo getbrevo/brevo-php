@@ -12,3 +12,6 @@ wiremock/wiremock-mappings.json
 .fern/replay.yml
 .gitattributes
 AGENTS.md
+
+# MIT license, added manually: the generator does not write it
+LICENSE
