@@ -47,13 +47,13 @@ class OrderBilling extends JsonSerializableType
     public ?string $phone;
 
     /**
-     * @var ?string $postCode Postcode for delivery and billing.
+     * @var ?string $postCode Billing postcode.
      */
     #[JsonProperty('postCode')]
     public ?string $postCode;
 
     /**
-     * @var ?string $region Exact region (state/province) for delivery and billing.
+     * @var ?string $region Exact region (state/province) for billing.
      */
     #[JsonProperty('region')]
     public ?string $region;

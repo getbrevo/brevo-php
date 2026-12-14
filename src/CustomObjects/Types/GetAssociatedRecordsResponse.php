@@ -15,7 +15,7 @@ class GetAssociatedRecordsResponse extends JsonSerializableType
     public ?bool $hasMore;
 
     /**
-     * @var ?array<GetAssociatedRecordsResponseItemsItem> $items Associated records for this page, up to 20 per page. Fewer when the last page is reached, empty when the source record has no matching associations.
+     * @var ?array<GetAssociatedRecordsResponseItemsItem> $items Associated records for this page, up to 20 per page (up to `limit` with `identifier_type`). Fewer when the last page is reached, empty when the source records have no matching associations.
      */
     #[JsonProperty('items'), ArrayType([GetAssociatedRecordsResponseItemsItem::class])]
     public ?array $items;
@@ -27,10 +27,17 @@ class GetAssociatedRecordsResponse extends JsonSerializableType
     public ?int $offset;
 
     /**
+     * @var ?array<GetAssociatedRecordsResponseErrorsItem> $errors Only returned with `identifier_type`, and then always present: the identifiers that return no records, in request order. Empty when every identifier matches a source record.
+     */
+    #[JsonProperty('errors'), ArrayType([GetAssociatedRecordsResponseErrorsItem::class])]
+    public ?array $errors;
+
+    /**
      * @param array{
      *   hasMore?: ?bool,
      *   items?: ?array<GetAssociatedRecordsResponseItemsItem>,
      *   offset?: ?int,
+     *   errors?: ?array<GetAssociatedRecordsResponseErrorsItem>,
      * } $values
      */
     public function __construct(
@@ -39,6 +46,7 @@ class GetAssociatedRecordsResponse extends JsonSerializableType
         $this->hasMore = $values['hasMore'] ?? null;
         $this->items = $values['items'] ?? null;
         $this->offset = $values['offset'] ?? null;
+        $this->errors = $values['errors'] ?? null;
     }
 
     /**

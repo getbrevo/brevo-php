@@ -4,6 +4,8 @@ namespace Brevo\Contacts\Types;
 
 use Brevo\Core\Json\JsonSerializableType;
 use Brevo\Core\Json\JsonProperty;
+use DateTime;
+use Brevo\Core\Types\Date;
 
 /**
  * Set the filter for the contacts to be exported.
@@ -11,7 +13,11 @@ use Brevo\Core\Json\JsonProperty;
 class RequestContactExportRequestCustomContactFilter extends JsonSerializableType
 {
     /**
-     * @var ?value-of<RequestContactExportRequestCustomContactFilterActionForContacts> $actionForContacts **Mandatory if neither actionForEmailCampaigns nor actionForSmsCampaigns is passed.** This will export the contacts on the basis of provided action applied on contacts as per the list id. * **allContacts** - Fetch the list of all contacts for a particular list. * **subscribed & unsubscribed** - Fetch the list of subscribed / unsubscribed (blacklisted via any means) contacts for a particular list. * **unsubscribedPerList** - Fetch the list of contacts that are unsubscribed from a particular list only.
+     * **Mandatory if neither actionForEmailCampaigns nor actionForSmsCampaigns is passed.** This will export the contacts on the basis of the provided action, restricted to the contacts selected by the other filters below. * **allContacts** - Fetch all the selected contacts. * **subscribed & unsubscribed** - Fetch the subscribed / unsubscribed (blacklisted via any means) contacts among the selected contacts. * **unsubscribedPerList** - Fetch the contacts that are unsubscribed from the given listId only; this action requires listId.
+     *
+     * The selection must be narrowed by at least one of **listId**, **segmentId**, **modifiedSince** or **createdSince**. Any of them can be combined with the action, so for example `unsubscribed` together with `modifiedSince` exports the contacts that are currently blocklisted and were modified after the given date-time, with no list or segment involved.
+     *
+     * @var ?value-of<RequestContactExportRequestCustomContactFilterActionForContacts> $actionForContacts
      */
     #[JsonProperty('actionForContacts')]
     public ?string $actionForContacts;
@@ -29,19 +35,31 @@ class RequestContactExportRequestCustomContactFilter extends JsonSerializableTyp
     public ?string $actionForSmsCampaigns;
 
     /**
+     * @var ?DateTime $createdSince Considered only if **actionForContacts** is passed, ignored otherwise. Exports only the contacts created after the given date-time. The value must be a full RFC 3339 date-time: a date-only value such as `2026-10-01` is rejected, and so is a value without a timezone, so pass either the `Z` suffix or an explicit `+HH:MM` offset.
+     */
+    #[JsonProperty('createdSince'), Date(Date::TYPE_DATETIME)]
+    public ?DateTime $createdSince;
+
+    /**
      * @var ?int $emailCampaignId Considered only if **actionForEmailCampaigns** is passed, ignored otherwise. **Mandatory if action is one of the following - openers, nonOpeners, clickers, nonClickers, unsubscribed.** The id of the email campaign for which the corresponding action shall be applied in the filter.
      */
     #[JsonProperty('emailCampaignId')]
     public ?int $emailCampaignId;
 
     /**
-     * @var ?int $listId ID of the list. This is mandatory if actionForContacts is specified and segmentId is not provided. Either segmentId or listId must be included.
+     * @var ?int $listId ID of the list. Considered only if **actionForContacts** is passed. At least one of listId, segmentId, modifiedSince or createdSince must be provided; listId and segmentId cannot be used together.
      */
     #[JsonProperty('listId')]
     public ?int $listId;
 
     /**
-     * @var ?int $segmentId ID of the segment. This is mandatory if actionForContacts is specified and listId is not provided. Either segmentId or listId must be included.
+     * @var ?DateTime $modifiedSince Considered only if **actionForContacts** is passed, ignored otherwise. Exports only the contacts modified after the given date-time. The value must be a full RFC 3339 date-time: a date-only value such as `2026-10-01` is rejected, and so is a value without a timezone, so pass either the `Z` suffix or an explicit `+HH:MM` offset. Note that a contact's modification date changes on any update, not only on a subscription change.
+     */
+    #[JsonProperty('modifiedSince'), Date(Date::TYPE_DATETIME)]
+    public ?DateTime $modifiedSince;
+
+    /**
+     * @var ?int $segmentId ID of the segment. Considered only if **actionForContacts** is passed. At least one of listId, segmentId, modifiedSince or createdSince must be provided; listId and segmentId cannot be used together.
      */
     #[JsonProperty('segmentId')]
     public ?int $segmentId;
@@ -57,8 +75,10 @@ class RequestContactExportRequestCustomContactFilter extends JsonSerializableTyp
      *   actionForContacts?: ?value-of<RequestContactExportRequestCustomContactFilterActionForContacts>,
      *   actionForEmailCampaigns?: ?value-of<RequestContactExportRequestCustomContactFilterActionForEmailCampaigns>,
      *   actionForSmsCampaigns?: ?value-of<RequestContactExportRequestCustomContactFilterActionForSmsCampaigns>,
+     *   createdSince?: ?DateTime,
      *   emailCampaignId?: ?int,
      *   listId?: ?int,
+     *   modifiedSince?: ?DateTime,
      *   segmentId?: ?int,
      *   smsCampaignId?: ?int,
      * } $values
@@ -69,8 +89,10 @@ class RequestContactExportRequestCustomContactFilter extends JsonSerializableTyp
         $this->actionForContacts = $values['actionForContacts'] ?? null;
         $this->actionForEmailCampaigns = $values['actionForEmailCampaigns'] ?? null;
         $this->actionForSmsCampaigns = $values['actionForSmsCampaigns'] ?? null;
+        $this->createdSince = $values['createdSince'] ?? null;
         $this->emailCampaignId = $values['emailCampaignId'] ?? null;
         $this->listId = $values['listId'] ?? null;
+        $this->modifiedSince = $values['modifiedSince'] ?? null;
         $this->segmentId = $values['segmentId'] ?? null;
         $this->smsCampaignId = $values['smsCampaignId'] ?? null;
     }

@@ -23,6 +23,12 @@ class OrderProductsItem extends JsonSerializableType
     public string $productId;
 
     /**
+     * @var ?string $sku Stock Keeping Unit identifier for the product line item. Stored as sent: it is not matched against the product catalog.
+     */
+    #[JsonProperty('sku')]
+    public ?string $sku;
+
+    /**
      * @var ?string $variantId Product ID of the red color shirts.
      */
     #[JsonProperty('variantId')]
@@ -52,6 +58,7 @@ class OrderProductsItem extends JsonSerializableType
      * @param array{
      *   price: float,
      *   productId: string,
+     *   sku?: ?string,
      *   variantId?: ?string,
      *   quantity?: ?int,
      *   quantityFloat?: ?float,
@@ -62,6 +69,7 @@ class OrderProductsItem extends JsonSerializableType
     ) {
         $this->price = $values['price'];
         $this->productId = $values['productId'];
+        $this->sku = $values['sku'] ?? null;
         $this->variantId = $values['variantId'] ?? null;
         $this->quantity = $values['quantity'] ?? null;
         $this->quantityFloat = $values['quantityFloat'] ?? null;

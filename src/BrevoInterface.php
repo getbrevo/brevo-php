@@ -24,6 +24,7 @@ use Brevo\Program\ProgramClientInterface;
 use Brevo\Reward\RewardClientInterface;
 use Brevo\Tier\TierClientInterface;
 use Brevo\Wallet\WalletClientInterface;
+use Brevo\Automation\AutomationClientInterface;
 use Brevo\EmailCampaigns\EmailCampaignsClientInterface;
 use Brevo\SmsCampaigns\SmsCampaignsClientInterface;
 use Brevo\WhatsAppCampaigns\WhatsAppCampaignsClientInterface;
@@ -36,6 +37,8 @@ use Brevo\TransactionalWhatsApp\TransactionalWhatsAppClientInterface;
 use Brevo\TransactionalEmails\TransactionalEmailsClientInterface;
 use Brevo\TransactionalSms\TransactionalSmsClientInterface;
 use Brevo\SmsTemplates\SmsTemplatesClientInterface;
+use Brevo\Branding\BrandingClientInterface;
+use Brevo\EmailEditor\EmailEditorClientInterface;
 use Brevo\OAuth\OAuthClientInterface;
 
 interface BrevoInterface
@@ -151,6 +154,11 @@ interface BrevoInterface
     public function getWallet(): WalletClientInterface;
 
     /**
+     * @return AutomationClientInterface
+     */
+    public function getAutomation(): AutomationClientInterface;
+
+    /**
      * @return EmailCampaignsClientInterface
      */
     public function getEmailCampaigns(): EmailCampaignsClientInterface;
@@ -209,6 +217,16 @@ interface BrevoInterface
      * @return SmsTemplatesClientInterface
      */
     public function getSmsTemplates(): SmsTemplatesClientInterface;
+
+    /**
+     * @return BrandingClientInterface
+     */
+    public function getBranding(): BrandingClientInterface;
+
+    /**
+     * @return EmailEditorClientInterface
+     */
+    public function getEmailEditor(): EmailEditorClientInterface;
 
     /**
      * @return OAuthClientInterface

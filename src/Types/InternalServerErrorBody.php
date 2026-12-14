@@ -8,28 +8,20 @@ use Brevo\Core\Json\JsonProperty;
 class InternalServerErrorBody extends JsonSerializableType
 {
     /**
-     * @var value-of<InternalServerErrorBodyCode> $code Error code displayed in case of a failure
+     * @var string $error
      */
-    #[JsonProperty('code')]
-    public string $code;
-
-    /**
-     * @var string $message Readable message associated to the failure
-     */
-    #[JsonProperty('message')]
-    public string $message;
+    #[JsonProperty('error')]
+    public string $error;
 
     /**
      * @param array{
-     *   code: value-of<InternalServerErrorBodyCode>,
-     *   message: string,
+     *   error: string,
      * } $values
      */
     public function __construct(
         array $values,
     ) {
-        $this->code = $values['code'];
-        $this->message = $values['message'];
+        $this->error = $values['error'];
     }
 
     /**

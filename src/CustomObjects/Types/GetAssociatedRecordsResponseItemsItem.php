@@ -8,6 +8,12 @@ use Brevo\Core\Json\JsonProperty;
 class GetAssociatedRecordsResponseItemsItem extends JsonSerializableType
 {
     /**
+     * @var ?GetAssociatedRecordsResponseItemsItemSource $source The source record this associated record belongs to. Only returned with `identifier_type`.
+     */
+    #[JsonProperty('source')]
+    public ?GetAssociatedRecordsResponseItemsItemSource $source;
+
+    /**
      * @var ?GetAssociatedRecordsResponseItemsItemObject $object The associated record. `ext_id`, `attributes`, `created_at` and `updated_at` are omitted when they are not available for the record.
      */
     #[JsonProperty('object')]
@@ -21,6 +27,7 @@ class GetAssociatedRecordsResponseItemsItem extends JsonSerializableType
 
     /**
      * @param array{
+     *   source?: ?GetAssociatedRecordsResponseItemsItemSource,
      *   object?: ?GetAssociatedRecordsResponseItemsItemObject,
      *   type?: ?string,
      * } $values
@@ -28,6 +35,7 @@ class GetAssociatedRecordsResponseItemsItem extends JsonSerializableType
     public function __construct(
         array $values = [],
     ) {
+        $this->source = $values['source'] ?? null;
         $this->object = $values['object'] ?? null;
         $this->type = $values['type'] ?? null;
     }
