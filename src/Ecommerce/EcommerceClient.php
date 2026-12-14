@@ -41,6 +41,13 @@ use Brevo\Ecommerce\Requests\CreateUpdateBatchProductsRequest;
 use Brevo\Ecommerce\Types\CreateUpdateBatchProductsResponse;
 use Brevo\Types\GetProductDetails;
 use Brevo\Ecommerce\Requests\CreateProductAlertRequest;
+use Brevo\Ecommerce\Requests\RemoveWishlistItemRequest;
+use Brevo\Ecommerce\Requests\AddWishlistItemRequest;
+use Brevo\Ecommerce\Requests\Wishlist;
+use Brevo\Ecommerce\Requests\DeleteWishlistRequest;
+use Brevo\Ecommerce\Requests\CreateUpdateBatchWishlistRequest;
+use Brevo\Ecommerce\Requests\GetWishlistsRequest;
+use Brevo\Ecommerce\Types\GetWishlistsResponse;
 
 class EcommerceClient implements EcommerceClientInterface
 {
@@ -685,7 +692,7 @@ class EcommerceClient implements EcommerceClientInterface
     }
 
     /**
-     * Get all the orders
+     * Returns the orders stored in your account. Each update sent for an order (for example a status change) is returned as a separate entry, so several entries can share the same `id`.
      *
      * Example:
      * ```php
@@ -719,6 +726,9 @@ class EcommerceClient implements EcommerceClientInterface
         }
         if ($request->sort != null) {
             $query['sort'] = $request->sort;
+        }
+        if ($request->secondarySortByModifiedAt != null) {
+            $query['secondarySortByModifiedAt'] = $request->secondarySortByModifiedAt;
         }
         if ($request->modifiedSince != null) {
             $query['modifiedSince'] = $request->modifiedSince;
@@ -757,7 +767,7 @@ class EcommerceClient implements EcommerceClientInterface
     }
 
     /**
-     * Manages the transactional status of the order
+     * Creates an order or records a change to an existing order, identified by `id`. Each call is stored as a new entry for the order rather than replacing the previous one, so [Get order details](/reference/get-orders) can return several entries with the same `id` (one per status change or other update). Orders sent to this endpoint are processed as live data and can trigger automation workflows. To import past orders without triggering workflows, use [Create orders in batch](/reference/create-batch-order) with `historical: true`.
      *
      * Example:
      * ```php
@@ -818,7 +828,7 @@ class EcommerceClient implements EcommerceClientInterface
     }
 
     /**
-     * Create multiple orders at one time instead of one order at a time
+     * Creates multiple orders in one request instead of one order at a time. Each order is stored as a new entry rather than replacing a previous order with the same `id`, so [Get order details](/reference/get-orders) can return several entries with the same `id`.
      *
      * Example:
      * ```php
@@ -1235,6 +1245,353 @@ class EcommerceClient implements EcommerceClientInterface
             if ($statusCode >= 200 && $statusCode < 400) {
                 return;
             }
+        } catch (ClientExceptionInterface $e) {
+            throw new BrevoException(message: $e->getMessage(), previous: $e);
+        }
+        throw new BrevoApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Remove a product from a wishlist and generate a `wishlist_item_removed` event. The request is processed asynchronously; removing a product that is not in the wishlist has no effect.
+     *
+     * Example:
+     * ```php
+     * $client->ecommerce->removeWishlistItem(
+     *     'id',
+     *     'productId',
+     *     new RemoveWishlistItemRequest([]),
+     * );
+     * ```
+     *
+     * @param string $id Wishlist ID as saved in the shop
+     * @param string $productId Product ID as saved in the shop
+     * @param RemoveWishlistItemRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @throws BrevoException
+     * @throws BrevoApiException
+     */
+    public function removeWishlistItem(string $id, string $productId, RemoveWishlistItemRequest $request = new RemoveWishlistItemRequest(), ?array $options = null): void
+    {
+        $options = array_merge($this->options, $options ?? []);
+        $query = [];
+        if ($request->variantId != null) {
+            $query['variantId'] = $request->variantId;
+        }
+        if ($request->storeId != null) {
+            $query['storeId'] = $request->storeId;
+        }
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "wishlists/{$id}/items/{$productId}",
+                    method: HttpMethod::DELETE,
+                    query: $query,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                return;
+            }
+        } catch (ClientExceptionInterface $e) {
+            throw new BrevoException(message: $e->getMessage(), previous: $e);
+        }
+        throw new BrevoApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Add a product to a wishlist of a contact. If the wishlist does not exist it is created. If the product is already in the wishlist, its quantity is updated. The request is processed asynchronously and generates a `wishlist_item_added` event when the product is new in the wishlist.
+     *
+     * Example:
+     * ```php
+     * $client->ecommerce->addWishlistItem(
+     *     'id',
+     *     new AddWishlistItemRequest([
+     *         'productId' => 'productId',
+     *         'identifiers' => [
+     *             'key' => "value",
+     *         ],
+     *     ]),
+     * );
+     * ```
+     *
+     * @param string $id Wishlist ID as saved in the shop
+     * @param AddWishlistItemRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @throws BrevoException
+     * @throws BrevoApiException
+     */
+    public function addWishlistItem(string $id, AddWishlistItemRequest $request, ?array $options = null): void
+    {
+        $options = array_merge($this->options, $options ?? []);
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "wishlists/{$id}/items",
+                    method: HttpMethod::POST,
+                    body: $request,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                return;
+            }
+        } catch (ClientExceptionInterface $e) {
+            throw new BrevoException(message: $e->getMessage(), previous: $e);
+        }
+        throw new BrevoApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Create a wishlist for a contact, or replace it with the state sent in the request: products missing from `items` are removed from the wishlist. A contact can have several wishlists per store. The request is processed asynchronously. A `wishlist_item_added` or `wishlist_item_removed` event is generated for each product added or removed, unless `historical` is `true`.
+     *
+     * Example:
+     * ```php
+     * $client->ecommerce->createUpdateWishlist(
+     *     'id',
+     *     new Wishlist([
+     *         'identifiers' => [
+     *             'key' => "value",
+     *         ],
+     *         'name' => 'name',
+     *     ]),
+     * );
+     * ```
+     *
+     * @param string $id Wishlist ID as saved in the shop
+     * @param Wishlist $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @throws BrevoException
+     * @throws BrevoApiException
+     */
+    public function createUpdateWishlist(string $id, Wishlist $request, ?array $options = null): void
+    {
+        $options = array_merge($this->options, $options ?? []);
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "wishlists/{$id}",
+                    method: HttpMethod::PUT,
+                    body: $request,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                return;
+            }
+        } catch (ClientExceptionInterface $e) {
+            throw new BrevoException(message: $e->getMessage(), previous: $e);
+        }
+        throw new BrevoApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Delete a wishlist and its products. A `wishlist_item_removed` event is generated for each product of the wishlist. The request is processed asynchronously; deleting a wishlist that does not exist has no effect.
+     *
+     * Example:
+     * ```php
+     * $client->ecommerce->deleteWishlist(
+     *     'id',
+     *     new DeleteWishlistRequest([]),
+     * );
+     * ```
+     *
+     * @param string $id Wishlist ID as saved in the shop
+     * @param DeleteWishlistRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @throws BrevoException
+     * @throws BrevoApiException
+     */
+    public function deleteWishlist(string $id, DeleteWishlistRequest $request = new DeleteWishlistRequest(), ?array $options = null): void
+    {
+        $options = array_merge($this->options, $options ?? []);
+        $query = [];
+        if ($request->storeId != null) {
+            $query['storeId'] = $request->storeId;
+        }
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "wishlists/{$id}",
+                    method: HttpMethod::DELETE,
+                    query: $query,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                return;
+            }
+        } catch (ClientExceptionInterface $e) {
+            throw new BrevoException(message: $e->getMessage(), previous: $e);
+        }
+        throw new BrevoApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Create or replace up to 100 wishlists in one request. Each wishlist follows the same rules as `PUT /wishlists/{id}`. The request is processed asynchronously.
+     *
+     * Example:
+     * ```php
+     * $client->ecommerce->createUpdateBatchWishlist(
+     *     new CreateUpdateBatchWishlistRequest([
+     *         'wishlists' => [],
+     *     ]),
+     * );
+     * ```
+     *
+     * @param CreateUpdateBatchWishlistRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @throws BrevoException
+     * @throws BrevoApiException
+     */
+    public function createUpdateBatchWishlist(CreateUpdateBatchWishlistRequest $request, ?array $options = null): void
+    {
+        $options = array_merge($this->options, $options ?? []);
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "wishlists/batch",
+                    method: HttpMethod::POST,
+                    body: $request,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                return;
+            }
+        } catch (ClientExceptionInterface $e) {
+            throw new BrevoException(message: $e->getMessage(), previous: $e);
+        }
+        throw new BrevoApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Return all the wishlists of a contact with their products, optionally limited to one store. Returns an empty list when the contact is unknown or has no wishlist.
+     *
+     * Example:
+     * ```php
+     * $client->ecommerce->getWishlists(
+     *     new GetWishlistsRequest([]),
+     * );
+     * ```
+     *
+     * @param GetWishlistsRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?GetWishlistsResponse
+     * @throws BrevoException
+     * @throws BrevoApiException
+     */
+    public function getWishlists(GetWishlistsRequest $request = new GetWishlistsRequest(), ?array $options = null): ?GetWishlistsResponse
+    {
+        $options = array_merge($this->options, $options ?? []);
+        $query = [];
+        if ($request->emailId != null) {
+            $query['email_id'] = $request->emailId;
+        }
+        if ($request->phoneId != null) {
+            $query['phone_id'] = $request->phoneId;
+        }
+        if ($request->extId != null) {
+            $query['ext_id'] = $request->extId;
+        }
+        if ($request->storeId != null) {
+            $query['storeId'] = $request->storeId;
+        }
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "wishlists",
+                    method: HttpMethod::GET,
+                    query: $query,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return GetWishlistsResponse::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new BrevoException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
         } catch (ClientExceptionInterface $e) {
             throw new BrevoException(message: $e->getMessage(), previous: $e);
         }

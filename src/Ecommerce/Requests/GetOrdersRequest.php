@@ -23,6 +23,11 @@ class GetOrdersRequest extends JsonSerializableType
     public ?string $sort;
 
     /**
+     * @var ?bool $secondarySortByModifiedAt When `true`, orders with the same `createdAt` are then ordered by their `updatedAt`, in the same direction as `sort`. Use it to get a stable order when paging through the results with `limit` and `offset`. Default is `false`.
+     */
+    public ?bool $secondarySortByModifiedAt = false;
+
+    /**
      * @var ?string $modifiedSince Filter (urlencoded) the orders modified after a given UTC date-time (YYYY-MM-DDTHH:mm:ss.SSSZ). **Prefer to pass your timezone in date-time format for accurate result.**
      */
     public ?string $modifiedSince;
@@ -37,6 +42,7 @@ class GetOrdersRequest extends JsonSerializableType
      *   limit?: ?int,
      *   offset?: ?int,
      *   sort?: ?value-of<GetOrdersRequestSort>,
+     *   secondarySortByModifiedAt?: ?bool,
      *   modifiedSince?: ?string,
      *   createdSince?: ?string,
      * } $values
@@ -47,6 +53,7 @@ class GetOrdersRequest extends JsonSerializableType
         $this->limit = $values['limit'] ?? null;
         $this->offset = $values['offset'] ?? null;
         $this->sort = $values['sort'] ?? null;
+        $this->secondarySortByModifiedAt = $values['secondarySortByModifiedAt'] ?? null;
         $this->modifiedSince = $values['modifiedSince'] ?? null;
         $this->createdSince = $values['createdSince'] ?? null;
     }

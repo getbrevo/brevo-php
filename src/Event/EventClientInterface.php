@@ -38,7 +38,7 @@ interface EventClientInterface
     public function getEvents(GetEventsRequest $request = new GetEventsRequest(), ?array $options = null): ?GetEventsList;
 
     /**
-     * Create an event to track a contact's interaction.
+     * Create an event to track a contact's interaction. Events created with this endpoint are stored as custom events, including events named `cart_updated`, `cart_deleted` or `order_completed`, so they don't trigger ecommerce automations such as abandoned cart. To send ecommerce cart events, activate the ecommerce app and use the Brevo tracker or the [trackEvent endpoint](/docs/track-custom-events-rest).
      *
      * Example:
      * ```php
@@ -63,7 +63,7 @@ interface EventClientInterface
     public function createEvent(CreateEventRequest $request, ?array $options = null): void;
 
     /**
-     * Create multiple events to track contacts' interactions in a single request.
+     * Create multiple events to track contacts' interactions in a single request. Events created with this endpoint are stored as custom events, including events named `cart_updated`, `cart_deleted` or `order_completed`, so they don't trigger ecommerce automations such as abandoned cart. To send ecommerce cart events, activate the ecommerce app and use the Brevo tracker or the [trackEvent endpoint](/docs/track-custom-events-rest).
      *
      * Example:
      * ```php

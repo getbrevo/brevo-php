@@ -3,6 +3,8 @@
 namespace Brevo\Wallet;
 
 use Brevo\Types\WalletPassInstallUrl;
+use Brevo\Wallet\Requests\WalletPassRedeemRequest;
+use Brevo\Types\WalletPassRedeemResponse;
 
 interface WalletClientInterface
 {
@@ -30,4 +32,29 @@ interface WalletClientInterface
      * @return ?WalletPassInstallUrl
      */
     public function getWalletPassInstallUrl(string $passId, int $contactId, ?array $options = null): ?WalletPassInstallUrl;
+
+    /**
+     * Record that a wallet pass installation was scanned or redeemed. This issues a `wallet_pass_scanned` event that can trigger automations and update contact segments (for example to track store visits, event attendance or loyalty check-ins). The request body is optional; any details supplied (location, amount spent, event tag, custom data) are carried on the event.
+     *
+     * Example:
+     * ```php
+     * $client->wallet->redeemWalletPass(
+     *     'installationId',
+     *     new WalletPassRedeemRequest([]),
+     * );
+     * ```
+     *
+     * @param string $installationId Installation ID. The unique identifier of the pass installation being redeemed (as issued when the contact added the pass to their wallet).
+     * @param WalletPassRedeemRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?WalletPassRedeemResponse
+     */
+    public function redeemWalletPass(string $installationId, WalletPassRedeemRequest $request = new WalletPassRedeemRequest(), ?array $options = null): ?WalletPassRedeemResponse;
 }

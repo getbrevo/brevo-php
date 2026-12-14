@@ -2,6 +2,12 @@
 
 namespace Brevo\User;
 
+use Brevo\User\Requests\GetCustomRolesRequest;
+use Brevo\User\Types\GetCustomRolesResponse;
+use Brevo\User\Requests\CreateCustomRoleRequest;
+use Brevo\User\Types\CreateCustomRoleResponse;
+use Brevo\User\Types\GetCustomRoleResponse;
+use Brevo\User\Requests\UpdateCustomRoleRequest;
 use Brevo\User\Types\GetInvitedUsersListResponse;
 use Brevo\User\Types\PutRevokeUserPermissionResponse;
 use Brevo\Types\Inviteuser;
@@ -13,6 +19,125 @@ use Brevo\User\Types\GetUserPermissionResponse;
 
 interface UserClientInterface
 {
+    /**
+     * Returns the custom roles of the organization. Available for enterprise sub-accounts only.
+     *
+     * Example:
+     * ```php
+     * $client->user->getCustomRoles(
+     *     new GetCustomRolesRequest([]),
+     * );
+     * ```
+     *
+     * @param GetCustomRolesRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?GetCustomRolesResponse
+     */
+    public function getCustomRoles(GetCustomRolesRequest $request = new GetCustomRolesRequest(), ?array $options = null): ?GetCustomRolesResponse;
+
+    /**
+     * Creates a custom role. Available for enterprise sub-accounts only. Permissions on product areas the organization cannot use are rejected with `invalid_privileges`.
+     *
+     * Example:
+     * ```php
+     * $client->user->createCustomRole(
+     *     new CreateCustomRoleRequest([
+     *         'name' => 'Campaign manager',
+     *     ]),
+     * );
+     * ```
+     *
+     * @param CreateCustomRoleRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?CreateCustomRoleResponse
+     */
+    public function createCustomRole(CreateCustomRoleRequest $request, ?array $options = null): ?CreateCustomRoleResponse;
+
+    /**
+     * Returns a custom role and its permissions. Available for enterprise sub-accounts only.
+     *
+     * Example:
+     * ```php
+     * $client->user->getCustomRole(
+     *     'roleId',
+     * );
+     * ```
+     *
+     * @param string $roleId ID of the role.
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?GetCustomRoleResponse
+     */
+    public function getCustomRole(string $roleId, ?array $options = null): ?GetCustomRoleResponse;
+
+    /**
+     * Replaces the name and permissions of a custom role. Available for enterprise sub-accounts only. Permissions on product areas the organization cannot use are rejected with `invalid_privileges`.
+     *
+     * Example:
+     * ```php
+     * $client->user->updateCustomRole(
+     *     'roleId',
+     *     new UpdateCustomRoleRequest([
+     *         'name' => 'Campaign manager',
+     *     ]),
+     * );
+     * ```
+     *
+     * @param string $roleId ID of the role.
+     * @param UpdateCustomRoleRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     */
+    public function updateCustomRole(string $roleId, UpdateCustomRoleRequest $request, ?array $options = null): void;
+
+    /**
+     * Deletes a custom role. A role assigned to users or pending invitations cannot be deleted. Available for enterprise sub-accounts only.
+     *
+     * Example:
+     * ```php
+     * $client->user->deleteCustomRole(
+     *     'roleId',
+     * );
+     * ```
+     *
+     * @param string $roleId ID of the role.
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     */
+    public function deleteCustomRole(string $roleId, ?array $options = null): void;
+
     /**
      * Retrieves the list of all users associated with your organization, including both active and pending invited users. Each user entry includes their email address, owner status, current invitation status, and feature access levels for marketing, CRM, and conversations.
      *

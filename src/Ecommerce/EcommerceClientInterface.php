@@ -30,6 +30,13 @@ use Brevo\Ecommerce\Requests\CreateUpdateBatchProductsRequest;
 use Brevo\Ecommerce\Types\CreateUpdateBatchProductsResponse;
 use Brevo\Types\GetProductDetails;
 use Brevo\Ecommerce\Requests\CreateProductAlertRequest;
+use Brevo\Ecommerce\Requests\RemoveWishlistItemRequest;
+use Brevo\Ecommerce\Requests\AddWishlistItemRequest;
+use Brevo\Ecommerce\Requests\Wishlist;
+use Brevo\Ecommerce\Requests\DeleteWishlistRequest;
+use Brevo\Ecommerce\Requests\CreateUpdateBatchWishlistRequest;
+use Brevo\Ecommerce\Requests\GetWishlistsRequest;
+use Brevo\Ecommerce\Types\GetWishlistsResponse;
 
 interface EcommerceClientInterface
 {
@@ -277,7 +284,7 @@ interface EcommerceClientInterface
     public function setConfigDisplayCurrency(SetConfigDisplayCurrencyRequest $request, ?array $options = null): ?SetConfigDisplayCurrencyResponse;
 
     /**
-     * Get all the orders
+     * Returns the orders stored in your account. Each update sent for an order (for example a status change) is returned as a separate entry, so several entries can share the same `id`.
      *
      * Example:
      * ```php
@@ -300,7 +307,7 @@ interface EcommerceClientInterface
     public function getOrders(GetOrdersRequest $request = new GetOrdersRequest(), ?array $options = null): mixed;
 
     /**
-     * Manages the transactional status of the order
+     * Creates an order or records a change to an existing order, identified by `id`. Each call is stored as a new entry for the order rather than replacing the previous one, so [Get order details](/reference/get-orders) can return several entries with the same `id` (one per status change or other update). Orders sent to this endpoint are processed as live data and can trigger automation workflows. To import past orders without triggering workflows, use [Create orders in batch](/reference/create-batch-order) with `historical: true`.
      *
      * Example:
      * ```php
@@ -334,7 +341,7 @@ interface EcommerceClientInterface
     public function createOrder(Order $request, ?array $options = null): void;
 
     /**
-     * Create multiple orders at one time instead of one order at a time
+     * Creates multiple orders in one request instead of one order at a time. Each order is stored as a new entry rather than replacing a previous order with the same `id`, so [Get order details](/reference/get-orders) can return several entries with the same `id`.
      *
      * Example:
      * ```php
@@ -499,4 +506,159 @@ interface EcommerceClientInterface
      * } $options
      */
     public function createProductAlert(string $id, string $type, CreateProductAlertRequest $request = new CreateProductAlertRequest(), ?array $options = null): void;
+
+    /**
+     * Remove a product from a wishlist and generate a `wishlist_item_removed` event. The request is processed asynchronously; removing a product that is not in the wishlist has no effect.
+     *
+     * Example:
+     * ```php
+     * $client->ecommerce->removeWishlistItem(
+     *     'id',
+     *     'productId',
+     *     new RemoveWishlistItemRequest([]),
+     * );
+     * ```
+     *
+     * @param string $id Wishlist ID as saved in the shop
+     * @param string $productId Product ID as saved in the shop
+     * @param RemoveWishlistItemRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     */
+    public function removeWishlistItem(string $id, string $productId, RemoveWishlistItemRequest $request = new RemoveWishlistItemRequest(), ?array $options = null): void;
+
+    /**
+     * Add a product to a wishlist of a contact. If the wishlist does not exist it is created. If the product is already in the wishlist, its quantity is updated. The request is processed asynchronously and generates a `wishlist_item_added` event when the product is new in the wishlist.
+     *
+     * Example:
+     * ```php
+     * $client->ecommerce->addWishlistItem(
+     *     'id',
+     *     new AddWishlistItemRequest([
+     *         'productId' => 'productId',
+     *         'identifiers' => [
+     *             'key' => "value",
+     *         ],
+     *     ]),
+     * );
+     * ```
+     *
+     * @param string $id Wishlist ID as saved in the shop
+     * @param AddWishlistItemRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     */
+    public function addWishlistItem(string $id, AddWishlistItemRequest $request, ?array $options = null): void;
+
+    /**
+     * Create a wishlist for a contact, or replace it with the state sent in the request: products missing from `items` are removed from the wishlist. A contact can have several wishlists per store. The request is processed asynchronously. A `wishlist_item_added` or `wishlist_item_removed` event is generated for each product added or removed, unless `historical` is `true`.
+     *
+     * Example:
+     * ```php
+     * $client->ecommerce->createUpdateWishlist(
+     *     'id',
+     *     new Wishlist([
+     *         'identifiers' => [
+     *             'key' => "value",
+     *         ],
+     *         'name' => 'name',
+     *     ]),
+     * );
+     * ```
+     *
+     * @param string $id Wishlist ID as saved in the shop
+     * @param Wishlist $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     */
+    public function createUpdateWishlist(string $id, Wishlist $request, ?array $options = null): void;
+
+    /**
+     * Delete a wishlist and its products. A `wishlist_item_removed` event is generated for each product of the wishlist. The request is processed asynchronously; deleting a wishlist that does not exist has no effect.
+     *
+     * Example:
+     * ```php
+     * $client->ecommerce->deleteWishlist(
+     *     'id',
+     *     new DeleteWishlistRequest([]),
+     * );
+     * ```
+     *
+     * @param string $id Wishlist ID as saved in the shop
+     * @param DeleteWishlistRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     */
+    public function deleteWishlist(string $id, DeleteWishlistRequest $request = new DeleteWishlistRequest(), ?array $options = null): void;
+
+    /**
+     * Create or replace up to 100 wishlists in one request. Each wishlist follows the same rules as `PUT /wishlists/{id}`. The request is processed asynchronously.
+     *
+     * Example:
+     * ```php
+     * $client->ecommerce->createUpdateBatchWishlist(
+     *     new CreateUpdateBatchWishlistRequest([
+     *         'wishlists' => [],
+     *     ]),
+     * );
+     * ```
+     *
+     * @param CreateUpdateBatchWishlistRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     */
+    public function createUpdateBatchWishlist(CreateUpdateBatchWishlistRequest $request, ?array $options = null): void;
+
+    /**
+     * Return all the wishlists of a contact with their products, optionally limited to one store. Returns an empty list when the contact is unknown or has no wishlist.
+     *
+     * Example:
+     * ```php
+     * $client->ecommerce->getWishlists(
+     *     new GetWishlistsRequest([]),
+     * );
+     * ```
+     *
+     * @param GetWishlistsRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?GetWishlistsResponse
+     */
+    public function getWishlists(GetWishlistsRequest $request = new GetWishlistsRequest(), ?array $options = null): ?GetWishlistsResponse;
 }
