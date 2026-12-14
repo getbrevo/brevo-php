@@ -26,10 +26,17 @@ class SendTransacEmailRequestCcItem extends JsonSerializableType
     public ?string $name;
 
     /**
+     * @var ?bool $removeTrackingPixel Pass `true` to send the recipient in cc no open pixel, so no open is recorded for them, not even in aggregate statistics. Only available to Enterprise plans: for other accounts the field is accepted but ignored. Considered only if the recipient is not tracked: `contactPixelTrackingConsent` is `false`, or not passed and your account does not track unknown-consent contacts. Click tracking is unchanged. If `false` or not passed, the open pixel is added as usual. A value other than `true`/`false` is rejected.
+     */
+    #[JsonProperty('removeTrackingPixel')]
+    public ?bool $removeTrackingPixel;
+
+    /**
      * @param array{
      *   email: string,
      *   contactPixelTrackingConsent?: ?bool,
      *   name?: ?string,
+     *   removeTrackingPixel?: ?bool,
      * } $values
      */
     public function __construct(
@@ -38,6 +45,7 @@ class SendTransacEmailRequestCcItem extends JsonSerializableType
         $this->contactPixelTrackingConsent = $values['contactPixelTrackingConsent'] ?? null;
         $this->email = $values['email'];
         $this->name = $values['name'] ?? null;
+        $this->removeTrackingPixel = $values['removeTrackingPixel'] ?? null;
     }
 
     /**

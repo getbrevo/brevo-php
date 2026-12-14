@@ -4,7 +4,8 @@ namespace Brevo\User;
 
 use Psr\Http\Client\ClientInterface;
 use Brevo\Core\Client\RawClient;
-use Brevo\User\Types\GetInvitedUsersListResponse;
+use Brevo\User\Requests\GetCustomRolesRequest;
+use Brevo\User\Types\GetCustomRolesResponse;
 use Brevo\Exceptions\BrevoException;
 use Brevo\Exceptions\BrevoApiException;
 use Brevo\Core\Json\JsonApiRequest;
@@ -12,6 +13,11 @@ use Brevo\Environments;
 use Brevo\Core\Client\HttpMethod;
 use JsonException;
 use Psr\Http\Client\ClientExceptionInterface;
+use Brevo\User\Requests\CreateCustomRoleRequest;
+use Brevo\User\Types\CreateCustomRoleResponse;
+use Brevo\User\Types\GetCustomRoleResponse;
+use Brevo\User\Requests\UpdateCustomRoleRequest;
+use Brevo\User\Types\GetInvitedUsersListResponse;
 use Brevo\User\Types\PutRevokeUserPermissionResponse;
 use Brevo\Types\Inviteuser;
 use Brevo\User\Types\InviteuserResponse;
@@ -54,6 +60,286 @@ class UserClient implements UserClientInterface
     ) {
         $this->client = $client;
         $this->options = $options ?? [];
+    }
+
+    /**
+     * Returns the custom roles of the organization. Available for enterprise sub-accounts only.
+     *
+     * Example:
+     * ```php
+     * $client->user->getCustomRoles(
+     *     new GetCustomRolesRequest([]),
+     * );
+     * ```
+     *
+     * @param GetCustomRolesRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?GetCustomRolesResponse
+     * @throws BrevoException
+     * @throws BrevoApiException
+     */
+    public function getCustomRoles(GetCustomRolesRequest $request = new GetCustomRolesRequest(), ?array $options = null): ?GetCustomRolesResponse
+    {
+        $options = array_merge($this->options, $options ?? []);
+        $query = [];
+        if ($request->page != null) {
+            $query['page'] = $request->page;
+        }
+        if ($request->limit != null) {
+            $query['limit'] = $request->limit;
+        }
+        if ($request->search != null) {
+            $query['search'] = $request->search;
+        }
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "organization/roles",
+                    method: HttpMethod::GET,
+                    query: $query,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return GetCustomRolesResponse::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new BrevoException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new BrevoException(message: $e->getMessage(), previous: $e);
+        }
+        throw new BrevoApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Creates a custom role. Available for enterprise sub-accounts only. Permissions on product areas the organization cannot use are rejected with `invalid_privileges`.
+     *
+     * Example:
+     * ```php
+     * $client->user->createCustomRole(
+     *     new CreateCustomRoleRequest([
+     *         'name' => 'Campaign manager',
+     *     ]),
+     * );
+     * ```
+     *
+     * @param CreateCustomRoleRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?CreateCustomRoleResponse
+     * @throws BrevoException
+     * @throws BrevoApiException
+     */
+    public function createCustomRole(CreateCustomRoleRequest $request, ?array $options = null): ?CreateCustomRoleResponse
+    {
+        $options = array_merge($this->options, $options ?? []);
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "organization/roles",
+                    method: HttpMethod::POST,
+                    body: $request,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return CreateCustomRoleResponse::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new BrevoException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new BrevoException(message: $e->getMessage(), previous: $e);
+        }
+        throw new BrevoApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Returns a custom role and its permissions. Available for enterprise sub-accounts only.
+     *
+     * Example:
+     * ```php
+     * $client->user->getCustomRole(
+     *     'roleId',
+     * );
+     * ```
+     *
+     * @param string $roleId ID of the role.
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?GetCustomRoleResponse
+     * @throws BrevoException
+     * @throws BrevoApiException
+     */
+    public function getCustomRole(string $roleId, ?array $options = null): ?GetCustomRoleResponse
+    {
+        $options = array_merge($this->options, $options ?? []);
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "organization/roles/{$roleId}",
+                    method: HttpMethod::GET,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return GetCustomRoleResponse::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new BrevoException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new BrevoException(message: $e->getMessage(), previous: $e);
+        }
+        throw new BrevoApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Replaces the name and permissions of a custom role. Available for enterprise sub-accounts only. Permissions on product areas the organization cannot use are rejected with `invalid_privileges`.
+     *
+     * Example:
+     * ```php
+     * $client->user->updateCustomRole(
+     *     'roleId',
+     *     new UpdateCustomRoleRequest([
+     *         'name' => 'Campaign manager',
+     *     ]),
+     * );
+     * ```
+     *
+     * @param string $roleId ID of the role.
+     * @param UpdateCustomRoleRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @throws BrevoException
+     * @throws BrevoApiException
+     */
+    public function updateCustomRole(string $roleId, UpdateCustomRoleRequest $request, ?array $options = null): void
+    {
+        $options = array_merge($this->options, $options ?? []);
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "organization/roles/{$roleId}",
+                    method: HttpMethod::PUT,
+                    body: $request,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                return;
+            }
+        } catch (ClientExceptionInterface $e) {
+            throw new BrevoException(message: $e->getMessage(), previous: $e);
+        }
+        throw new BrevoApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Deletes a custom role. A role assigned to users or pending invitations cannot be deleted. Available for enterprise sub-accounts only.
+     *
+     * Example:
+     * ```php
+     * $client->user->deleteCustomRole(
+     *     'roleId',
+     * );
+     * ```
+     *
+     * @param string $roleId ID of the role.
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @throws BrevoException
+     * @throws BrevoApiException
+     */
+    public function deleteCustomRole(string $roleId, ?array $options = null): void
+    {
+        $options = array_merge($this->options, $options ?? []);
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Default_->value,
+                    path: "organization/roles/{$roleId}",
+                    method: HttpMethod::DELETE,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                return;
+            }
+        } catch (ClientExceptionInterface $e) {
+            throw new BrevoException(message: $e->getMessage(), previous: $e);
+        }
+        throw new BrevoApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
     }
 
     /**

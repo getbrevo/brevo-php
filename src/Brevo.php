@@ -24,6 +24,7 @@ use Brevo\Program\ProgramClient;
 use Brevo\Reward\RewardClient;
 use Brevo\Tier\TierClient;
 use Brevo\Wallet\WalletClient;
+use Brevo\Automation\AutomationClient;
 use Brevo\EmailCampaigns\EmailCampaignsClient;
 use Brevo\SmsCampaigns\SmsCampaignsClient;
 use Brevo\WhatsAppCampaigns\WhatsAppCampaignsClient;
@@ -36,6 +37,8 @@ use Brevo\TransactionalWhatsApp\TransactionalWhatsAppClient;
 use Brevo\TransactionalEmails\TransactionalEmailsClient;
 use Brevo\TransactionalSms\TransactionalSmsClient;
 use Brevo\SmsTemplates\SmsTemplatesClient;
+use Brevo\Branding\BrandingClient;
+use Brevo\EmailEditor\EmailEditorClient;
 use Brevo\OAuth\OAuthClient;
 use Psr\Http\Client\ClientInterface;
 use Brevo\Core\Client\RawClient;
@@ -62,6 +65,7 @@ use Brevo\Program\ProgramClientInterface;
 use Brevo\Reward\RewardClientInterface;
 use Brevo\Tier\TierClientInterface;
 use Brevo\Wallet\WalletClientInterface;
+use Brevo\Automation\AutomationClientInterface;
 use Brevo\EmailCampaigns\EmailCampaignsClientInterface;
 use Brevo\SmsCampaigns\SmsCampaignsClientInterface;
 use Brevo\WhatsAppCampaigns\WhatsAppCampaignsClientInterface;
@@ -74,6 +78,8 @@ use Brevo\TransactionalWhatsApp\TransactionalWhatsAppClientInterface;
 use Brevo\TransactionalEmails\TransactionalEmailsClientInterface;
 use Brevo\TransactionalSms\TransactionalSmsClientInterface;
 use Brevo\SmsTemplates\SmsTemplatesClientInterface;
+use Brevo\Branding\BrandingClientInterface;
+use Brevo\EmailEditor\EmailEditorClientInterface;
 use Brevo\OAuth\OAuthClientInterface;
 
 class Brevo implements BrevoInterface
@@ -189,6 +195,11 @@ class Brevo implements BrevoInterface
     public WalletClient $wallet;
 
     /**
+     * @var AutomationClient $automation
+     */
+    public AutomationClient $automation;
+
+    /**
      * @var EmailCampaignsClient $emailCampaigns
      */
     public EmailCampaignsClient $emailCampaigns;
@@ -249,6 +260,16 @@ class Brevo implements BrevoInterface
     public SmsTemplatesClient $smsTemplates;
 
     /**
+     * @var BrandingClient $branding
+     */
+    public BrandingClient $branding;
+
+    /**
+     * @var EmailEditorClient $emailEditor
+     */
+    public EmailEditorClient $emailEditor;
+
+    /**
      * @var OAuthClient $oAuth
      */
     public OAuthClient $oAuth;
@@ -297,8 +318,8 @@ class Brevo implements BrevoInterface
         $defaultHeaders = [
             'X-Fern-Language' => 'PHP',
             'X-Fern-SDK-Name' => 'Brevo',
-            'X-Fern-SDK-Version' => '6.0.0',
-            'User-Agent' => 'getbrevo/brevo-php/6.0.0',
+            'X-Fern-SDK-Version' => '6.1.0',
+            'User-Agent' => 'getbrevo/brevo-php/6.1.0',
         ];
         if ($apiKey != null) {
             $defaultHeaders['api-key'] = $apiKey;
@@ -348,6 +369,7 @@ class Brevo implements BrevoInterface
         $this->reward = new RewardClient($this->client, $this->options);
         $this->tier = new TierClient($this->client, $this->options);
         $this->wallet = new WalletClient($this->client, $this->options);
+        $this->automation = new AutomationClient($this->client, $this->options);
         $this->emailCampaigns = new EmailCampaignsClient($this->client, $this->options);
         $this->smsCampaigns = new SmsCampaignsClient($this->client, $this->options);
         $this->whatsAppCampaigns = new WhatsAppCampaignsClient($this->client, $this->options);
@@ -360,6 +382,8 @@ class Brevo implements BrevoInterface
         $this->transactionalEmails = new TransactionalEmailsClient($this->client, $this->options);
         $this->transactionalSms = new TransactionalSmsClient($this->client, $this->options);
         $this->smsTemplates = new SmsTemplatesClient($this->client, $this->options);
+        $this->branding = new BrandingClient($this->client, $this->options);
+        $this->emailEditor = new EmailEditorClient($this->client, $this->options);
         $this->oAuth = new OAuthClient($this->client, $this->options);
     }
 
@@ -540,6 +564,14 @@ class Brevo implements BrevoInterface
     }
 
     /**
+     * @return AutomationClientInterface
+     */
+    public function getAutomation(): AutomationClientInterface
+    {
+        return $this->automation;
+    }
+
+    /**
      * @return EmailCampaignsClientInterface
      */
     public function getEmailCampaigns(): EmailCampaignsClientInterface
@@ -633,6 +665,22 @@ class Brevo implements BrevoInterface
     public function getSmsTemplates(): SmsTemplatesClientInterface
     {
         return $this->smsTemplates;
+    }
+
+    /**
+     * @return BrandingClientInterface
+     */
+    public function getBranding(): BrandingClientInterface
+    {
+        return $this->branding;
+    }
+
+    /**
+     * @return EmailEditorClientInterface
+     */
+    public function getEmailEditor(): EmailEditorClientInterface
+    {
+        return $this->emailEditor;
     }
 
     /**
