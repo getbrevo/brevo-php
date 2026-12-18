@@ -20,10 +20,10 @@
     "generateClientInterfaces": true,
     "useDefaultRequestParameterValues": true
   },
-  "originGitCommit": "2245c63fdb040805765bdb224b18244003a2d670",
+  "originGitCommit": "a9f282d7012c94693c40c78727a377ef8e3ab954",
   "originGitCommitIsDirty": false,
   "invokedBy": "ci",
-  "requestedVersion": "6.1.0",
+  "requestedVersion": "6.2.0",
   "ciProvider": "github",
-  "sdkVersion": "6.1.0"
+  "sdkVersion": "6.2.0"
 }

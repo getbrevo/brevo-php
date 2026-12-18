@@ -24,5 +24,11 @@ generations:
     cli_version: unknown
     generator_versions:
       fernapi/fern-php-sdk: 2.21.0
-current_generation: 57ccada9ae2b5d90a7ef5378024a9d6b41c9b00f
+  - commit_sha: 92888593ba59b57573053c7dde54ded803d1c85d
+    tree_hash: f2f6e11f8898d2d8c52f3145455652fbf779bd88
+    timestamp: 2026-12-18T09:10:51.455Z
+    cli_version: unknown
+    generator_versions:
+      fernapi/fern-php-sdk: 2.21.0
+current_generation: 92888593ba59b57573053c7dde54ded803d1c85d
 patches: []

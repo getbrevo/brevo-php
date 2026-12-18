@@ -318,8 +318,8 @@ class Brevo implements BrevoInterface
         $defaultHeaders = [
             'X-Fern-Language' => 'PHP',
             'X-Fern-SDK-Name' => 'Brevo',
-            'X-Fern-SDK-Version' => '6.1.0',
-            'User-Agent' => 'getbrevo/brevo-php/6.1.0',
+            'X-Fern-SDK-Version' => '6.2.0',
+            'User-Agent' => 'getbrevo/brevo-php/6.2.0',
         ];
         if ($apiKey != null) {
             $defaultHeaders['api-key'] = $apiKey;
