@@ -26,6 +26,11 @@ use Brevo\MasterAccount\Requests\PostCorporateSubAccountSsoTokenRequest;
 use Brevo\MasterAccount\Types\GetCorporateSubAccountIdResponse;
 use Brevo\MasterAccount\Requests\PutCorporateSubAccountIdApplicationsToggleRequest;
 use Brevo\MasterAccount\Requests\PutCorporateSubAccountIdPlanRequest;
+use Brevo\Types\CorporateSubAccountApiKeyList;
+use Brevo\MasterAccount\Requests\CreateSubAccountApiKeyRequest;
+use Brevo\Types\CorporateSubAccountApiKey;
+use Brevo\MasterAccount\Requests\UpdateSubAccountApiKeyRequest;
+use Brevo\MasterAccount\Types\DeleteSubAccountApiKeyResponse;
 use Brevo\MasterAccount\Requests\PutCorporateSubAccountsPlanRequest;
 use Brevo\MasterAccount\Requests\InviteAdminUserRequest;
 use Brevo\MasterAccount\Types\InviteAdminUserResponse;
@@ -566,6 +571,136 @@ interface MasterAccountClientInterface
      * } $options
      */
     public function updateSubAccountPlan(int $id, PutCorporateSubAccountIdPlanRequest $request = new PutCorporateSubAccountIdPlanRequest(), ?array $options = null): void;
+
+    /**
+     * Returns every API v3 key of the sub-account. Deleted keys are not returned. Only the master account can call this endpoint, and the sub-account must belong to it.
+     *
+     * Example:
+     * ```php
+     * $client->masterAccount->listSubAccountApiKeys(
+     *     1000000,
+     * );
+     * ```
+     *
+     * @param int $subAccountId Id of the sub-account organization. It must belong to the calling master account and be neither locked nor archived.
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?CorporateSubAccountApiKeyList
+     */
+    public function listSubAccountApiKeys(int $subAccountId, ?array $options = null): ?CorporateSubAccountApiKeyList;
+
+    /**
+     * Creates an API v3 key on the sub-account. The response is the only one that contains the full key value: store it, it cannot be retrieved later. The creator of the key (`email`) is the owner account of the sub-account. Key names are unique on a sub-account. This endpoint supersedes `POST /corporate/subAccount/key`, which stays available.
+     *
+     * Example:
+     * ```php
+     * $client->masterAccount->createSubAccountApiKey(
+     *     1000000,
+     *     new CreateSubAccountApiKeyRequest([
+     *         'name' => 'Production key',
+     *     ]),
+     * );
+     * ```
+     *
+     * @param int $subAccountId Id of the sub-account organization. It must belong to the calling master account and be neither locked nor archived.
+     * @param CreateSubAccountApiKeyRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?CorporateSubAccountApiKey
+     */
+    public function createSubAccountApiKey(int $subAccountId, CreateSubAccountApiKeyRequest $request, ?array $options = null): ?CorporateSubAccountApiKey;
+
+    /**
+     * Returns a single API v3 key of the sub-account. Only the master account can call this endpoint, and the sub-account must belong to it.
+     *
+     * Example:
+     * ```php
+     * $client->masterAccount->getSubAccountApiKey(
+     *     1000000,
+     *     'aB3xY9',
+     * );
+     * ```
+     *
+     * @param int $subAccountId Id of the sub-account organization. It must belong to the calling master account and be neither locked nor archived.
+     * @param string $keyId Identifier of the API key, always exactly 6 alphanumeric characters (the last 6 characters of the key)
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?CorporateSubAccountApiKey
+     */
+    public function getSubAccountApiKey(int $subAccountId, string $keyId, ?array $options = null): ?CorporateSubAccountApiKey;
+
+    /**
+     * Updates the details and/or the status of an API v3 key of the sub-account, and returns the full key. Every field is optional but at least one is required; omitted or null fields are left unchanged, and an expiry cannot be cleared. To delete a key, use the delete endpoint. A change the key service rejects (a status equal to the current one, a key that is already deleted or read-only) is returned as a 400 with the reason in `message`. When both a status and details are sent, the status is saved first and the details second. The two steps are not atomic: if the details change fails, the new status stays saved.
+     *
+     * Example:
+     * ```php
+     * $client->masterAccount->updateSubAccountApiKey(
+     *     1000000,
+     *     'aB3xY9',
+     *     new UpdateSubAccountApiKeyRequest([
+     *         'name' => 'Renamed key',
+     *         'status' => UpdateSubAccountApiKeyRequestStatus::Inactive->value,
+     *     ]),
+     * );
+     * ```
+     *
+     * @param int $subAccountId Id of the sub-account organization. It must belong to the calling master account and be neither locked nor archived.
+     * @param string $keyId Identifier of the API key, always exactly 6 alphanumeric characters (the last 6 characters of the key)
+     * @param UpdateSubAccountApiKeyRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?CorporateSubAccountApiKey
+     */
+    public function updateSubAccountApiKey(int $subAccountId, string $keyId, UpdateSubAccountApiKeyRequest $request = new UpdateSubAccountApiKeyRequest(), ?array $options = null): ?CorporateSubAccountApiKey;
+
+    /**
+     * Permanently deletes an API v3 key of the sub-account. This cannot be undone. Deleting a key that does not exist, or that is already deleted, returns a 404.
+     *
+     * Example:
+     * ```php
+     * $client->masterAccount->deleteSubAccountApiKey(
+     *     1000000,
+     *     'aB3xY9',
+     * );
+     * ```
+     *
+     * @param int $subAccountId Id of the sub-account organization. It must belong to the calling master account and be neither locked nor archived.
+     * @param string $keyId Identifier of the API key, always exactly 6 alphanumeric characters (the last 6 characters of the key)
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?DeleteSubAccountApiKeyResponse
+     */
+    public function deleteSubAccountApiKey(int $subAccountId, string $keyId, ?array $options = null): ?DeleteSubAccountApiKeyResponse;
 
     /**
      * This endpoint will update multiple sub-accounts plan. On the Corporate
