@@ -30,6 +30,7 @@ use Brevo\Ecommerce\Requests\CreateUpdateBatchProductsRequest;
 use Brevo\Ecommerce\Types\CreateUpdateBatchProductsResponse;
 use Brevo\Types\GetProductDetails;
 use Brevo\Ecommerce\Requests\CreateProductAlertRequest;
+use Brevo\Ecommerce\Requests\DeleteProductAlertRequest;
 use Brevo\Ecommerce\Requests\RemoveWishlistItemRequest;
 use Brevo\Ecommerce\Requests\AddWishlistItemRequest;
 use Brevo\Ecommerce\Requests\Wishlist;
@@ -482,6 +483,28 @@ interface EcommerceClientInterface
     public function getProductInfo(string $id, ?array $options = null): ?GetProductDetails;
 
     /**
+     * Remove every contact waiting for an alert on a product, for example when the product is discontinued and will never be back in stock. The contacts are not notified. Returns a `404` error if the product ID does not exist. The alerts are removed in batches, so a `500` error can be returned after part of them is already deleted. The call is idempotent: retry it until it returns `204`.
+     *
+     * Example:
+     * ```php
+     * $client->ecommerce->deleteProductAlerts(
+     *     'id',
+     * );
+     * ```
+     *
+     * @param string $id Product ID
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     */
+    public function deleteProductAlerts(string $id, ?array $options = null): void;
+
+    /**
      * Register a contact to receive an alert for a specific product event, such as `back_in_stock`. At least one contact identifier (`ext_id`, `email`, or `sms`) must be provided; when multiple are given, priority is `ext_id` > `email` > `sms`. Returns a `404` error if the product ID does not exist, and a `403` error if product alerts are not enabled for the account.
      *
      * Example:
@@ -506,6 +529,36 @@ interface EcommerceClientInterface
      * } $options
      */
     public function createProductAlert(string $id, string $type, CreateProductAlertRequest $request = new CreateProductAlertRequest(), ?array $options = null): void;
+
+    /**
+     * Remove a contact from the alert of a specific product, for example when a shopper no longer wants a `back_in_stock` notification. At least one contact identifier (`ext_id`, `email`, or `sms`) must be provided as a query parameter. When multiple are given and they match different contacts, the alert of the first contact that has one is deleted, trying `email`, then `sms`, then `ext_id`. Returns a `404` error if no contact matches or if none of the matching contacts has an alert on the product.
+     *
+     * Example:
+     * ```php
+     * $client->ecommerce->deleteProductAlert(
+     *     'id',
+     *     'back_in_stock',
+     *     new DeleteProductAlertRequest([
+     *         'extId' => 'ExternalId',
+     *         'email' => 'elly@example.com',
+     *         'sms' => '+91xxxxxxxxxx',
+     *     ]),
+     * );
+     * ```
+     *
+     * @param string $id Product ID
+     * @param 'back_in_stock' $type Alert type
+     * @param DeleteProductAlertRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     */
+    public function deleteProductAlert(string $id, string $type, DeleteProductAlertRequest $request = new DeleteProductAlertRequest(), ?array $options = null): void;
 
     /**
      * Remove a product from a wishlist and generate a `wishlist_item_removed` event. The request is processed asynchronously; removing a product that is not in the wishlist has no effect.

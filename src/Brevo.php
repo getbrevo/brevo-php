@@ -25,6 +25,7 @@ use Brevo\Reward\RewardClient;
 use Brevo\Tier\TierClient;
 use Brevo\Wallet\WalletClient;
 use Brevo\Automation\AutomationClient;
+use Brevo\Segments\SegmentsClient;
 use Brevo\EmailCampaigns\EmailCampaignsClient;
 use Brevo\SmsCampaigns\SmsCampaignsClient;
 use Brevo\WhatsAppCampaigns\WhatsAppCampaignsClient;
@@ -66,6 +67,7 @@ use Brevo\Reward\RewardClientInterface;
 use Brevo\Tier\TierClientInterface;
 use Brevo\Wallet\WalletClientInterface;
 use Brevo\Automation\AutomationClientInterface;
+use Brevo\Segments\SegmentsClientInterface;
 use Brevo\EmailCampaigns\EmailCampaignsClientInterface;
 use Brevo\SmsCampaigns\SmsCampaignsClientInterface;
 use Brevo\WhatsAppCampaigns\WhatsAppCampaignsClientInterface;
@@ -200,6 +202,11 @@ class Brevo implements BrevoInterface
     public AutomationClient $automation;
 
     /**
+     * @var SegmentsClient $segments
+     */
+    public SegmentsClient $segments;
+
+    /**
      * @var EmailCampaignsClient $emailCampaigns
      */
     public EmailCampaignsClient $emailCampaigns;
@@ -318,8 +325,8 @@ class Brevo implements BrevoInterface
         $defaultHeaders = [
             'X-Fern-Language' => 'PHP',
             'X-Fern-SDK-Name' => 'Brevo',
-            'X-Fern-SDK-Version' => '6.2.0',
-            'User-Agent' => 'getbrevo/brevo-php/6.2.0',
+            'X-Fern-SDK-Version' => '6.3.0',
+            'User-Agent' => 'getbrevo/brevo-php/6.3.0',
         ];
         if ($apiKey != null) {
             $defaultHeaders['api-key'] = $apiKey;
@@ -370,6 +377,7 @@ class Brevo implements BrevoInterface
         $this->tier = new TierClient($this->client, $this->options);
         $this->wallet = new WalletClient($this->client, $this->options);
         $this->automation = new AutomationClient($this->client, $this->options);
+        $this->segments = new SegmentsClient($this->client, $this->options);
         $this->emailCampaigns = new EmailCampaignsClient($this->client, $this->options);
         $this->smsCampaigns = new SmsCampaignsClient($this->client, $this->options);
         $this->whatsAppCampaigns = new WhatsAppCampaignsClient($this->client, $this->options);
@@ -569,6 +577,14 @@ class Brevo implements BrevoInterface
     public function getAutomation(): AutomationClientInterface
     {
         return $this->automation;
+    }
+
+    /**
+     * @return SegmentsClientInterface
+     */
+    public function getSegments(): SegmentsClientInterface
+    {
+        return $this->segments;
     }
 
     /**

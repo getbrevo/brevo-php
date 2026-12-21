@@ -25,6 +25,7 @@ use Brevo\Reward\RewardClientInterface;
 use Brevo\Tier\TierClientInterface;
 use Brevo\Wallet\WalletClientInterface;
 use Brevo\Automation\AutomationClientInterface;
+use Brevo\Segments\SegmentsClientInterface;
 use Brevo\EmailCampaigns\EmailCampaignsClientInterface;
 use Brevo\SmsCampaigns\SmsCampaignsClientInterface;
 use Brevo\WhatsAppCampaigns\WhatsAppCampaignsClientInterface;
@@ -157,6 +158,11 @@ interface BrevoInterface
      * @return AutomationClientInterface
      */
     public function getAutomation(): AutomationClientInterface;
+
+    /**
+     * @return SegmentsClientInterface
+     */
+    public function getSegments(): SegmentsClientInterface;
 
     /**
      * @return EmailCampaignsClientInterface
